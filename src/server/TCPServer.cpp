@@ -69,26 +69,11 @@ bool TCPServer::StartListen()
     
     while (true)
     {
-        clientSizeLen = sizeof(clientAddress);
-        // pooling disconnected client elements
-        for (size_t i = 0; i < m_connectingClients.size();)
-        {
-            if (m_connectingClients[i]->GetStatus() != ClientStatus::DISCONNECTED)
-            {
-                i++;
-                continue;
-            }
-            m_connectingClients[i]->Pool();
-            m_pooledClients.push_back(std::move(m_connectingClients[i]));
-            if (i < m_connectingClients.size() - 1)
-            {
-                m_connectingClients[i] = std::move(m_connectingClients.back());
-            }
-            m_connectingClients.pop_back();
-        }
+        PoolDisconnectedClients();
         
         // handshake
         printf("[server] Accepting client\n");
+        clientSizeLen = sizeof(clientAddress);
         clientSocketFd = accept(m_socketFd, (sockaddr*)&clientAddress, &clientSizeLen);
         if (clientSocketFd < 0)
         {
@@ -102,6 +87,25 @@ bool TCPServer::StartListen()
         printf("[server] client connected: %s:%d\n", client_ip, ntohs(clientAddress.sin_port));
     }
     return true;
+}
+
+void TCPServer::PoolDisconnectedClients()
+{
+    for (size_t i = 0; i < m_connectingClients.size();)
+    {
+        if (m_connectingClients[i]->GetStatus() != ClientStatus::DISCONNECTED)
+        {
+            i++;
+            continue;
+        }
+        m_connectingClients[i]->Pool();
+        m_pooledClients.push_back(std::move(m_connectingClients[i]));
+        if (i < m_connectingClients.size() - 1)
+        {
+            m_connectingClients[i] = std::move(m_connectingClients.back());
+        }
+        m_connectingClients.pop_back();
+    }
 }
 
 void TCPServer::SetupClient(const int i_socketFd, const sockaddr_in i_address)

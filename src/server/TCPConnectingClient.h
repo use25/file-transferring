@@ -4,9 +4,11 @@
 #include <thread>
 
 #include "myTCPConfig.h"
+#include "TCPHelper.h"
 #include "server/TCPServer.h"
 
 class TCPServer;
+enum class IterationReturnCode : unsigned char;
 
 enum class ClientStatus
 {
@@ -36,6 +38,15 @@ public:
 
 private:
     void Cleanup();
+
+    /* MainThread flows */
+    IterationReturnCode MainThreadIteration();
+    IterationReturnCode HandleSocketResult(const TCPHelper::ReturnCode i_code);
+
+    /* MainThread exception handlings */
+    IterationReturnCode SendForbiddenProtocol();
+    void CleanupForNextIteration(std::ifstream& i_fileP, const size_t i_lenFromClient);
+    IterationReturnCode WriteFileToClient(std::ifstream& i_fileP, uint64_t& i_fileSize);
 
 private:
     TCPServer& m_server;

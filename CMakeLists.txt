@@ -12,8 +12,8 @@ endif()
 # time is cheaper than catching them with GDB later.
 add_compile_options(-Wall -Wextra)
 
-add_executable(tcp_server src/server/main.cpp src/TCPHelper.cpp src/server/TCPConnectingClient.cpp src/server/TCPServer.cpp src/server/FileTransferServiceHelper.cpp)
-add_executable(tcp_client src/client/main.cpp src/TCPHelper.cpp src/client/TCPClient.cpp src/server/FileTransferServiceHelper.cpp)
+add_executable(tcp_server src/server/main.cpp src/TCPHelper.cpp src/server/TCPConnectingClient.cpp src/server/TCPServer.cpp src/FileTransferServiceHelper.cpp)
+add_executable(tcp_client src/client/main.cpp src/TCPHelper.cpp src/client/TCPClient.cpp src/FileTransferServiceHelper.cpp)
 
 foreach(target tcp_server tcp_client)
     target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

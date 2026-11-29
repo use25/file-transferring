@@ -36,26 +36,10 @@ ReturnCode HandleSocketError(const ssize_t i_result)
     return ReturnCode::SUCCESS;
 }
 
-ReturnCode WriteN(const int i_sockFd, const void* i_buffer, const size_t i_len)
+ReturnCode WriteExact(const int i_sockFd, const void* i_buffer, const size_t i_len)
 {
-    assert(i_len > 0);
-    ssize_t bytesSent;
-
-    uint32_t lenNetwork = htonl(i_len);
-    bytesSent = write(i_sockFd, &lenNetwork, sizeof(lenNetwork));
-
-    if (ReturnCode socketErrorResult = HandleSocketError(bytesSent); socketErrorResult < ReturnCode::SUCCESS)
-    {
-        return socketErrorResult;
-    }
-
-    if (bytesSent != sizeof(lenNetwork))
-    {
-        printf("[TCPHelper] write length failed. bytesSent: %zd\n", bytesSent);
-        return ReturnCode::ERROR_GENERIC;
-    }
-
     size_t totalBytesSent = 0;
+    ssize_t bytesSent;
     while (totalBytesSent < i_len)
     {
         bytesSent = write(i_sockFd, (const char*)i_buffer + totalBytesSent, i_len - totalBytesSent);
@@ -65,6 +49,28 @@ ReturnCode WriteN(const int i_sockFd, const void* i_buffer, const size_t i_len)
         }
         totalBytesSent += bytesSent;
     }
+
+    return ReturnCode::SUCCESS;
+}
+
+ReturnCode WriteN(const int i_sockFd, const void* i_buffer, const size_t i_len)
+{
+    assert(i_len > 0);
+    uint32_t lenNetwork = htonl(i_len);
+
+    ReturnCode result = WriteExact(i_sockFd, &lenNetwork, sizeof(lenNetwork));
+
+    if (result < ReturnCode::SUCCESS)
+    {
+        return result;
+    }
+
+    result = WriteExact(i_sockFd, i_buffer, i_len);
+    if (result < ReturnCode::SUCCESS)
+    {
+        return result;
+    }
+    
     return ReturnCode::SUCCESS;
 }
 

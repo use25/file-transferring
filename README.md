@@ -18,7 +18,7 @@
 
 ### Client tests
 * `generated/build/tcp_client`: Intended client for regular users.
-  * When client asks for input, type one of the file names (defined as `k_whitelistedFileNames` in `src/server/FileTransferServiceHelper.cpp`):
+  * When client asks for input, type one of the file names (defined as `k_whitelistedFilePaths` in `src/server/FileTransferServiceHelper.cpp`):
     * `1MB.bin`
     * `100MB.bin`
     * `chunk_exact.bin`
@@ -28,7 +28,7 @@
     * `one_1B.bin`
     * `two_chunks_exact.bin`
   * Type `quit` or press Ctrl+D to close the client in intended way
-  * Client will write/save the file received from server at folder `downloaded` (defined in `TCPClient.cpp`)
+  * Client will write/save the file received from server at folder `k_clientFolder` (defined in `FileTransferServiceHelper.cpp`)
 * `scripts/tcp_test_file.py <filenames separated by space>`: Temporary replacement of `tcp_client` for testing
 * `scripts/tcp_client_tests.py <tests separated by space>`: Compatible with `tcp_server`. Arguments: `exact_1024`, `1025_rejected`, `zero_length`, `die_mid_body`, `rst_on_read`, `kill_mid_transfer`, `slow_body`, `many_clients`, `split_header`
 
@@ -40,7 +40,7 @@ Client sends bytes of string representing file name (up to 1024 bytes, as define
 
 The server, after receiving the file name, sends a `Protocol` response frame of 16 bytes.
 * The first byte is 1 (true) if the filename matches one in the server's whitelist, 0 (false) if the filename is mismatched.
-* Bytes at 1-7 are padded due to Protocol struct layout and do not have any meaning.
+* Bytes at 1-7 are reserved and always 0.
 * Bytes at 8-15 indicate the size of the file to be sent. These bytes are little-endian, as the server is currently expected to be run on little-endian machines.
 The server then continuously sends bytes representing content of the file.
 * The server may send multiple chunks of up to 1024 bytes until it sends exactly all bytes of the file. This step will be skipped but the connection stays open if:

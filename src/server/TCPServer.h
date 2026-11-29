@@ -19,6 +19,8 @@ public:
     int GetSocketFd();
 
 private:
+    /* StartListen flows */
+    void PoolDisconnectedClients();
     void SetupClient(const int i_socketFd, const sockaddr_in i_address);
 
 private:
