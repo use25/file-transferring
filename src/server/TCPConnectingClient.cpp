@@ -130,7 +130,7 @@ IterationReturnCode TCPConnectingClient::HandleSocketResult(const TCPHelper::Ret
     if (i_code < TCPHelper::ReturnCode::SUCCESS)
     {
         // TODO: Decide how to handle logic errors without having to disconnect
-        return IterationReturnCode::BREAK;
+        return IterationReturnCode::NONE;
     }
     return IterationReturnCode::NONE;
 }
