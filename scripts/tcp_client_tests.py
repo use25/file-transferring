@@ -56,6 +56,7 @@ def test_1025_rejected():
     s.sendall(frame(b"a" * 1025))
     try:
         data = s.recv(10)
+        assert data == b"", f"1025_rejected error {data!r}}"
         print("recv after reject:", data, "(b'' = clean FIN)")
     except ConnectionResetError:
         print("ConnectionResetError (server closed with unread data -> RST)")
