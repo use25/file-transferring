@@ -16,4 +16,4 @@ jobs:
     - name: Install dependencies
       run: sudo apt-get update && sudo apt-get install -y cmake g++ python3
     - name: Build and test
-      run: ./build.sh
+      run: ./ci/build.sh
