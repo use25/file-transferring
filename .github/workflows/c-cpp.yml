@@ -12,9 +12,22 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        include:
+          - name: plain
+            flags: ""
+          - name: asan-ubsan
+            flags: "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+          - name: tsan
+            flags: "-fsanitize=thread -fno-omit-frame-pointer"
+    name: ${{ matrix.name }}
+
     steps:
     - uses: actions/checkout@v4
     - name: Install dependencies
       run: sudo apt-get update && sudo apt-get install -y cmake g++ python3
     - name: Build and test
+      env:
+        EXTRA_FLAGS: ${{ matrix.flags }}
       run: ./ci/build.sh

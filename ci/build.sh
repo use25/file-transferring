@@ -5,7 +5,7 @@ set -eu -o pipefail
 BUILD_DIR=generated/build-ci
 
 rm -rf "$BUILD_DIR"
-cmake -B "$BUILD_DIR"
+cmake -B "$BUILD_DIR" -DCMAKE_CXX_FLAGS="${EXTRA_FLAGS:-}"
 cmake --build "$BUILD_DIR" -j"$(nproc)"
 
 python scripts/gen_test_files.py
